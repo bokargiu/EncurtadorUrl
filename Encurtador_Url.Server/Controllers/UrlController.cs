@@ -1,6 +1,7 @@
 ﻿using Encurtador_Url.Server.DTOs;
+using Encurtador_Url.Server.Services.AuthServices;
 using Encurtador_Url.Server.Services.UrlServices;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Encurtador_Url.Server.Controllers
@@ -9,33 +10,70 @@ namespace Encurtador_Url.Server.Controllers
     [ApiController]
     public class UrlController : ControllerBase
     {
-        private IUrlService _urlService;
-        
-        public UrlController(IUrlService urlService)
+        private readonly IUrlService _urlService;
+        private readonly IAuthService _authService;
+
+        public UrlController(IUrlService urlService, IAuthService authService)
         {
             _urlService = urlService;
+            _authService = authService;
         }
 
+        [Authorize]
         [HttpPost]
-        public IActionResult shorten(ToShorten dto)
+        public async Task<IActionResult> shorten(ToShorten dto)
         {
-            var url = _urlService.shorten(dto.Url);
+            var userId = _authService.GetUserId();
+            if (userId == null)
+                return Unauthorized(new { message = "Faça login para encurtar URLs." });
+
+            var existing = await _urlService.getByUser(dto.Url, userId);
+            if (existing == null)
+            {
+                var count = await _urlService.countByUser(userId);
+                var permitted = await _authService.PermittedRole(count);
+                if (permitted.Data != true)
+                    return StatusCode(StatusCodes.Status403Forbidden, new
+                    {
+                        limitReached = true,
+                        message = "Limite de URLs atingido para o seu plano."
+                    });
+            }
+
+            var url = existing ?? await _urlService.shorten(dto.Url, userId);
             return Ok(new
             {
-                url = $"{dto.domain}/red/{url.Result.UrlCode}"
+                url = $"{dto.domain}/red/{url.UrlCode}"
+            });
+        }
+
+        [Authorize]
+        [HttpGet("status")]
+        public async Task<IActionResult> status()
+        {
+            var userId = _authService.GetUserId();
+            if (userId == null)
+                return Unauthorized();
+
+            var count = await _urlService.countByUser(userId);
+            var permitted = await _authService.PermittedRole(count);
+            return Ok(new
+            {
+                count,
+                limitReached = permitted.Data != true
             });
         }
 
         [HttpGet("{code}")]
-        public IActionResult getShortenedUrl(string code)
+        public async Task<IActionResult> getShortenedUrl(string code)
         {
-            var url = _urlService.get(code);
-            if (url.Result == null)
+            var url = await _urlService.get(code);
+            if (url == null)
                 return NotFound();
 
             return Ok(new
             {
-                url = url.Result.OriginalUrl
+                url = url.OriginalUrl
             });
         }
     }

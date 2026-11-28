@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 /Encurtador_Url.Server/appsettings.Development.json
 /Encurtador_Url.Server/appsettings.json
+/Encurtador_Url.Server/.env

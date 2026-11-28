@@ -1,7 +1,24 @@
 <div class="content">
     <h1>Encurtador de URL</h1>
-    <input type="text" placeholder="Digite a URL para encurtar" [(ngModel)]="url" />
-    <button (click)="sendUrl()">Encurtar</button>
+
+    @if (!authService.isLoggedIn()) {
+        <p class="info">Faça login para encurtar suas URLs.</p>
+    }
+
+    @if (limitReached) {
+        <div class="limit">
+            <strong>Limite atingido!</strong>
+            <p>Você já cadastrou o número máximo de URLs permitido para o seu plano ({{ count }}).</p>
+        </div>
+    }
+
+    <input type="text" placeholder="Digite a URL para encurtar" [(ngModel)]="url"
+           [disabled]="limitReached || !authService.isLoggedIn()" />
+    <button (click)="sendUrl()" [disabled]="limitReached || !authService.isLoggedIn() || !url">Encurtar</button>
+
+    @if (error) {
+        <p class="error">{{ error }}</p>
+    }
 
     @if (shortUrl !== '')
     {

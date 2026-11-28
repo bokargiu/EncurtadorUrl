@@ -17,9 +17,17 @@ namespace Encurtador_Url.Server.Services.UrlServices
         {
             return await _context.Urls.FirstOrDefaultAsync(u => u.UrlCode == code);
         }
-        public async Task<Url> shorten(string url)
+        public async Task<Url?> getByUser(string url, string userId)
         {
-            if (await ExistsUrl(url) is Url u)
+            return await _context.Urls.FirstOrDefaultAsync(u => u.OriginalUrl == url && u.UserId == userId);
+        }
+        public async Task<int> countByUser(string userId)
+        {
+            return await _context.Urls.CountAsync(u => u.UserId == userId);
+        }
+        public async Task<Url> shorten(string url, string userId)
+        {
+            if (await getByUser(url, userId) is Url u)
                     return u;
 
             string cod = GenerateRandomCode(10);
@@ -29,7 +37,8 @@ namespace Encurtador_Url.Server.Services.UrlServices
             Url newUrl = new Url()
             {
                 OriginalUrl = url,
-                UrlCode = cod
+                UrlCode = cod,
+                UserId = userId
             };
             _context.Urls.Add(newUrl);
             await _context.SaveChangesAsync();
@@ -77,10 +86,6 @@ namespace Encurtador_Url.Server.Services.UrlServices
                 }
             }
             return cod;
-        }
-        private async Task<Url?> ExistsUrl(string url)
-        {
-            return await _context.Urls.FirstOrDefaultAsync(u => u.OriginalUrl == url);
         }
         private async Task<bool> ExistsCode(string code)
         {

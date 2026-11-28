@@ -1,0 +1,21 @@
+.topbar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 16px;
+}
+
+.login-btn {
+    height: 36px;
+    padding: 0 18px;
+    border-radius: 5px;
+    border: none;
+    background-color: #53cd59;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s ease, background-color 0.2s ease;
+}
+
+.login-btn:hover { background-color: #9fdd95; }
+.login-btn:active { background-color: #429a46; transform: scale(0.95); }

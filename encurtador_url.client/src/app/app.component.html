@@ -1,1 +1,13 @@
+<header class="topbar">
+    @if (authService.isLoggedIn()) {
+        <button class="login-btn" (click)="authService.logout()">Sair</button>
+    } @else {
+        <button class="login-btn" (click)="showLogin = true">Login</button>
+    }
+</header>
+
 <router-outlet></router-outlet>
+
+@if (showLogin) {
+    <app-login (closed)="showLogin = false"></app-login>
+}

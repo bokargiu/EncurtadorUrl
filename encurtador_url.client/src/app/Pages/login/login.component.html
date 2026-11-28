@@ -1,1 +1,43 @@
-<p>login works!</p>
+<div class="overlay" (click)="close()">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <button class="close" type="button" (click)="close()" aria-label="Fechar">&times;</button>
+
+        <div class="tabs">
+            <button type="button" [class.active]="mode === 'login'" (click)="setMode('login')">Entrar</button>
+            <button type="button" [class.active]="mode === 'register'" (click)="setMode('register')">Cadastrar</button>
+        </div>
+
+        @if (mode === 'login') {
+            <form (ngSubmit)="submitLogin()">
+                <input type="text" name="nameOrEmail" placeholder="Usuário ou e-mail"
+                       [(ngModel)]="nameOrEmail" required autocomplete="username" />
+                <input type="password" name="password" placeholder="Senha"
+                       [(ngModel)]="password" required autocomplete="current-password" />
+
+                @if (error) { <p class="error">{{ error }}</p> }
+
+                <button type="submit" class="submit" [disabled]="loading || !nameOrEmail || !password">
+                    {{ loading ? 'Entrando...' : 'Entrar' }}
+                </button>
+            </form>
+        } @else {
+            <form (ngSubmit)="submitRegister()">
+                <input type="text" name="name" placeholder="Nome de usuário"
+                       [(ngModel)]="name" required autocomplete="username" />
+                <input type="email" name="email" placeholder="E-mail"
+                       [(ngModel)]="email" required autocomplete="email" />
+                <input type="password" name="password" placeholder="Senha"
+                       [(ngModel)]="password" required autocomplete="new-password" />
+                <input type="password" name="confirmPassword" placeholder="Confirmar senha"
+                       [(ngModel)]="confirmPassword" required autocomplete="new-password" />
+
+                @if (error) { <p class="error">{{ error }}</p> }
+
+                <button type="submit" class="submit"
+                        [disabled]="loading || !name || !email || !password || !confirmPassword">
+                    {{ loading ? 'Cadastrando...' : 'Cadastrar' }}
+                </button>
+            </form>
+        }
+    </div>
+</div>
