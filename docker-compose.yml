@@ -19,7 +19,7 @@ services:
       MYSQL_USER_FILE: /run/secrets/db-user
       MYSQL_PASSWORD_FILE: /run/secrets/db-user-pw
     ports:
-    - "3306:3310"
+    - "3310:3306"
     volumes:
       - mysql-encurtador-url:/var/lib/mysql
     healthcheck:
