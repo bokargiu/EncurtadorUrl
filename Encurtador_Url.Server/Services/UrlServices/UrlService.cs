@@ -25,6 +25,20 @@ namespace Encurtador_Url.Server.Services.UrlServices
         {
             return await _context.Urls.CountAsync(u => u.UserId == userId);
         }
+        public async Task<List<Url>> getAllByUser(string userId)
+        {
+            return await _context.Urls.AsNoTracking().Where(u => u.UserId == userId).ToListAsync();
+        }
+        public async Task<bool> delete(string code, string userId)
+        {
+            var url = await _context.Urls.FirstOrDefaultAsync(u => u.UrlCode == code && u.UserId == userId);
+            if (url == null)
+                return false;
+
+            _context.Urls.Remove(url);
+            await _context.SaveChangesAsync();
+            return true;
+        }
         public async Task<Url> shorten(string url, string userId)
         {
             if (await getByUser(url, userId) is Url u)

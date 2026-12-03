@@ -64,6 +64,34 @@ namespace Encurtador_Url.Server.Controllers
             });
         }
 
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> getAll()
+        {
+            var userId = _authService.GetUserId();
+            if (userId == null)
+                return Unauthorized();
+
+            var urls = await _urlService.getAllByUser(userId);
+            return Ok(urls.Select(u => new
+            {
+                originalUrl = u.OriginalUrl,
+                code = u.UrlCode
+            }));
+        }
+
+        [Authorize]
+        [HttpDelete("{code}")]
+        public async Task<IActionResult> delete(string code)
+        {
+            var userId = _authService.GetUserId();
+            if (userId == null)
+                return Unauthorized();
+
+            // Só exclui URLs do próprio usuário
+            return await _urlService.delete(code, userId) ? NoContent() : NotFound();
+        }
+
         [HttpGet("{code}")]
         public async Task<IActionResult> getShortenedUrl(string code)
         {

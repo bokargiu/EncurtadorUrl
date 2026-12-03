@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,15 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
+});
+
+// Produção: a API fica atrás do nginx, que termina o HTTPS e repassa via X-Forwarded-*
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    // O nginx do host chega pelo gateway da rede do Docker (IP variável); a porta só é publicada em 127.0.0.1
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
 });
 
 #region JWT Auth Configuration
@@ -82,6 +92,8 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
+
 app.UseDefaultFiles();
 app.MapStaticAssets();
 
@@ -98,11 +110,11 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwagger();
     app.UseSwaggerUI();
+
+    // Em produção o front é servido pela própria API (mesma origem) e o HTTPS fica no nginx
+    app.UseCors("AllowAll");
+    app.UseHttpsRedirection();
 }
-
-app.UseCors("AllowAll");
-
-app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();

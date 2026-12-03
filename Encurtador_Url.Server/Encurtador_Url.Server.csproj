@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>27af2e87-d02f-41df-9d98-5a19a4194312</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <DockerfileRunEnvironmentFiles>secrets/dev-container.env</DockerfileRunEnvironmentFiles>
     <SpaRoot>..\encurtador_url.client</SpaRoot>
     <SpaProxyLaunchCommand>npm start</SpaProxyLaunchCommand>
     <SpaProxyServerUrl>https://localhost:57650</SpaProxyServerUrl>

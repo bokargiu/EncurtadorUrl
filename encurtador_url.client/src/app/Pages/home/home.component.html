@@ -26,4 +26,8 @@
             <p>{{ shortUrl }}</p>
         </div>
     }
+
+    @if (authService.isLoggedIn()) {
+        <app-url-panel (deleted)="loadStatus()"></app-url-panel>
+    }
 </div>

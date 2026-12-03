@@ -1,14 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject } from '@angular/core';
+import { Component, ViewChild, effect, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { UrlService } from '../../Services/url.service';
 import { AuthService } from '../../Services/auth.service';
+import { UrlPanelComponent } from '../url-panel/url-panel.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, UrlPanelComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
@@ -18,6 +19,8 @@ export class HomeComponent {
   error: string = '';
   limitReached = false;
   count = 0;
+
+  @ViewChild(UrlPanelComponent) panel?: UrlPanelComponent;
 
   private urlService = inject(UrlService);
   authService = inject(AuthService);
@@ -51,6 +54,7 @@ export class HomeComponent {
       next: (response) => {
         this.shortUrl = response.url;
         this.loadStatus();
+        this.panel?.reload();
       },
       error: (err: HttpErrorResponse) => {
         if (err.status === 403 && err.error?.limitReached) {

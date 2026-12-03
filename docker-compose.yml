@@ -1,54 +1,61 @@
-﻿services:
+﻿x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
   mysql:
     image: mysql:8.0
     container_name: mysql-encurtador-url
-    restart: always
+    restart: unless-stopped
     secrets:
       - db-root-pw
       - db-user
       - db-user-pw
     environment:
-      MYSQL_ROOT_PASSWORD_FILE: run/secrets/db-root-pw
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db-root-pw
       MYSQL_DATABASE: EncurtadorUrl
-      MYSQL_USER_FILE: run/secrets/db-user
-      MYSQL_PASSWORD_FILE: run/secrets/db-user-pw
+      MYSQL_USER_FILE: /run/secrets/db-user
+      MYSQL_PASSWORD_FILE: /run/secrets/db-user-pw
     ports:
     - "3306:3306"
     volumes:
-    - mysql-encurtador-url:/var/lib/mysql
+      - mysql-encurtador-url:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-padmin"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$(cat /run/secrets/db-root-pw)\" --silent"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 20
+    logging: *default-logging
 
+  # API .NET + front Angular (o build do Angular vai para o wwwroot e é servido pela própria API)
   api:
-    build: 
+    build:
       context: .
       dockerfile: Encurtador_Url.Server/Dockerfile
+    image: encurtador-url:latest
     container_name: api-encurtador-url
     restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+    env_file:
+      - ./Encurtador_Url.Server/secrets/.env
+    # Só escuta no localhost do servidor: o acesso público é pelo nginx (HTTPS)
     ports:
-     - "5269:8080"
-    env_file: 
-     - ./Encurtador_Url.Server/secrets/.env
-    volumes:
-     - aspnet-encurtador-url:/root/.aspnet/DataProtection-Keys
-     - ./media-encurtador-url:/app/media/
-     
+      - "5270:8080"
     depends_on:
       mysql:
         condition: service_healthy
+    logging: *default-logging
 
 volumes:
   mysql-encurtador-url:
-  aspnet-encurtador-url:
-  media-encurtador-url:
-    
+
 secrets:
   db-root-pw:
-    file: ./EncurtadorUrl.Server/secrets/db-root-pw
+    file: ./Encurtador_Url.Server/secrets/db-root-pw
   db-user-pw:
-    file: ./EncurtadorUrl.Server/secrets/db-user-pw
+    file: ./Encurtador_Url.Server/secrets/db-user-pw
   db-user:
-    file: ./EncurtadorUrl.Server/secrets/db-user
+    file: ./Encurtador_Url.Server/secrets/db-user
