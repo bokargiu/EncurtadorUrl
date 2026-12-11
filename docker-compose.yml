@@ -15,7 +15,7 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
-    - "3311:3306"
+    - "3309:3306"
     volumes:
       - mysql-encurtador-url:/var/lib/mysql
     healthcheck:
