@@ -14,7 +14,7 @@ export interface RegisterDTO {
   password: string;
 }
 
-const TOKEN_KEY = 'auth_token';
+const TOKEN_KEY = 'auth:token';
 
 @Injectable({
   providedIn: 'root'
