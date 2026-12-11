@@ -13,7 +13,7 @@ export class UrlService {
   public post(url: string): Observable<any> {
     return this.http.post(`${API_URL}/Url`, {
       url: url,
-      domain: window.location.origin
+      domain: window.location.origin + '/encurtador'
     });
   }
 
