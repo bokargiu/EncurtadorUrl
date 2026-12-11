@@ -9,27 +9,22 @@ services:
     image: mysql:8.0
     container_name: mysql-encurtador-url
     restart: unless-stopped
-    secrets:
-      - db-root-pw
-      - db-user
-      - db-user-pw
     environment:
-      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db-root-pw
-      MYSQL_DATABASE: EncurtadorUrl
-      MYSQL_USER_FILE: /run/secrets/db-user
-      MYSQL_PASSWORD_FILE: /run/secrets/db-user-pw
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
-    - "3310:3306"
+    - "3311:3306"
     volumes:
       - mysql-encurtador-url:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$(cat /run/secrets/db-root-pw)\" --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 5s
       timeout: 5s
       retries: 20
     logging: *default-logging
 
-  # API .NET + front Angular (o build do Angular vai para o wwwroot e é servido pela própria API)
   api:
     build:
       context: .
@@ -40,8 +35,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
     env_file:
-      - ./Encurtador_Url.Server/secrets/.env
-    # Só escuta no localhost do servidor: o acesso público é pelo nginx (HTTPS)
+      - ./.env
     ports:
       - "5270:8080"
     depends_on:
@@ -51,11 +45,3 @@ services:
 
 volumes:
   mysql-encurtador-url:
-
-secrets:
-  db-root-pw:
-    file: ./Encurtador_Url.Server/secrets/db-root-pw
-  db-user-pw:
-    file: ./Encurtador_Url.Server/secrets/db-user-pw
-  db-user:
-    file: ./Encurtador_Url.Server/secrets/db-user
