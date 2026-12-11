@@ -22,7 +22,7 @@
                 @for (u of urls; track u.code) {
                     <tr>
                         <td><a [href]="u.originalUrl" target="_blank" rel="noopener">{{ u.originalUrl }}</a></td>
-                        <td><a [href]="origin + '/red/' + u.code" target="_blank" rel="noopener">{{ origin }}/red/{{ u.code }}</a></td>
+                        <td><a [href]="origin + '/encurtador/red/' + u.code" target="_blank" rel="noopener">{{ origin }}/red/{{ u.code }}</a></td>
                         <td class="actions">
                             <button class="trash" type="button" (click)="remove(u.code)" title="Excluir" aria-label="Excluir">
                                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
